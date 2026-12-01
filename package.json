@@ -41,17 +41,17 @@
     "release": "PACKAGE_VERSION=$(jq -r .version package.json) && echo \"About to tag and push v$PACKAGE_VERSION. Continue? (y/n)\" && read -r REPLY && [ \"$REPLY\" = \"y\" ] && git tag --annotate v$PACKAGE_VERSION --message=v$PACKAGE_VERSION && git push origin v$PACKAGE_VERSION"
   },
   "devDependencies": {
-    "@borgar/eslint-config": "^4.0.1",
-    "@eslint/js": "^9.38.0",
+    "@borgar/eslint-config": "^4.1.0",
+    "@eslint/js": "^10.0.1",
     "concat-md": "~0.5.1",
-    "eslint": "^9.38.0",
-    "globals": "^17.3.0",
-    "tsup": "^8.5.1",
-    "typedoc": "^0.28.17",
-    "typedoc-plugin-markdown": "~4.11.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "tsup": "^9.0.0",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "~4.14.1",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.0",
-    "vitest": "~4.1.1"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "~5.1.2"
   },
   "peerDependencies": {
     "@jsfkit/types": "^2.9.0"
