@@ -30,8 +30,13 @@
   "files": [
     "dist"
   ],
+  "tsdown": {
+    "entry": "src/index.ts",
+    "platform": "neutral",
+    "dts": true
+  },
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "build:docs": "typedoc && concat-md tempdocs > API.md && rm -rf tempdocs",
     "check": "npm run lint && npm run typecheck",
     "lint": "eslint src",
@@ -46,7 +51,7 @@
     "concat-md": "~0.5.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "tsup": "^9.0.0",
+    "tsdown": "~0.23.7",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "~4.14.1",
     "typescript": "^5.9.3",
