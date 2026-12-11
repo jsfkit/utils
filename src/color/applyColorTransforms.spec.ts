@@ -350,6 +350,31 @@ describe('applyColorTransforms', () => {
     });
   });
 
+  // ── clamping between transforms ──────────────────────────────────────
+
+  describe('HSL transforms in a row', () => {
+    it('keep luminance in range between them', () => {
+      // doubling a light color's luminance stops at white, which halving then takes to mid gray
+      const result = applyColorTransforms([ 0xF2, 0xD0, 0xA9, 1 ], [
+        { type: 'lumMod', value: 200 },
+        { type: 'lumMod', value: 50 },
+      ]);
+      expect(result).toEqual([ 128, 128, 128, 1 ]);
+    });
+
+    it('keep saturation in range between them', () => {
+      const result = applyColorTransforms([ 200, 100, 100, 1 ], [
+        { type: 'satMod', value: 500 },
+        { type: 'satMod', value: 50 },
+      ]);
+      // full saturation, halved
+      const half = applyColorTransforms([ 200, 100, 100, 1 ], [
+        { type: 'sat', value: 50 },
+      ]);
+      expect(result).toEqual(half);
+    });
+  });
+
   // ── gray ─────────────────────────────────────────────────────────────
 
   describe('gray (grayscale)', () => {

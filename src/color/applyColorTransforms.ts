@@ -118,9 +118,10 @@ export function applyColorTransforms (
       [ r, g, b ] = blendLinear(r, g, b, clamp(0, op.value / 100, 1), 0);
     }
 
-    // if transformation used HSL space, convert color back to RGB
+    // if transformation used HSL space, convert color back to RGB, keeping saturation and luminance
+    // in range, so that a transform that overshoots doesn't carry into the next one
     if (isHSL) {
-      [ r, g, b ] = hslToRgb(h, s, l);
+      [ r, g, b ] = hslToRgb(h, clamp(0, s, 1), clamp(0, l, 1));
     }
   }
 

@@ -1,7 +1,8 @@
 import { clamp } from './clamp.ts';
 import type { RGBA, RGB } from './types.ts';
 
-const hexValue = (n: number) => Math.trunc(clamp(0, n, 255)).toString(16).padStart(2, '0').toUpperCase();
+// channels are rounded to the nearest whole value, as applyColorTransforms does
+const hexValue = (n: number) => Math.round(clamp(0, n, 255)).toString(16).padStart(2, '0').toUpperCase();
 
 /**
  * Stringify RGBA values into a hex color string without a hash prefix.

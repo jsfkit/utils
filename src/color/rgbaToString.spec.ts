@@ -32,8 +32,8 @@ describe('rgbaToString', () => {
 
   describe('semi-transparent colors', () => {
     it('converts 50% alpha correctly', () => {
-      // 0.5 * 255 = 127.5, truncated to 127 = 0x7F
-      expect(rgbaToString([ 255, 0, 0, 0.5 ])).toBe('FF00007F');
+      // 0.5 * 255 = 127.5, rounded to 128 = 0x80
+      expect(rgbaToString([ 255, 0, 0, 0.5 ])).toBe('FF000080');
     });
 
     it('converts 75% alpha correctly', () => {
@@ -42,8 +42,8 @@ describe('rgbaToString', () => {
     });
 
     it('converts very low alpha correctly', () => {
-      // 0.1 * 255 = 25.5, truncated to 25 = 0x19
-      expect(rgbaToString([ 0, 0, 255, 0.1 ])).toBe('0000FF19');
+      // 0.1 * 255 = 25.5, rounded to 26 = 0x1A
+      expect(rgbaToString([ 0, 0, 255, 0.1 ])).toBe('0000FF1A');
     });
 
     it('converts near-opaque alpha correctly', () => {
@@ -98,14 +98,14 @@ describe('rgbaToString', () => {
   });
 
   describe('fractional channel values are truncated', () => {
-    it('truncates fractional R value', () => {
-      // 128.9 truncated = 128 = 0x80
-      expect(rgbaToString([ 128.9, 0, 0, 1 ])).toBe('800000FF');
+    it('rounds fractional R value', () => {
+      // 128.9 rounded = 129 = 0x81
+      expect(rgbaToString([ 128.9, 0, 0, 1 ])).toBe('810000FF');
     });
 
-    it('truncates fractional G value', () => {
-      // 64.7 truncated = 64 = 0x40
-      expect(rgbaToString([ 0, 64.7, 0, 1 ])).toBe('004000FF');
+    it('rounds fractional G value', () => {
+      // 64.7 rounded = 65 = 0x41
+      expect(rgbaToString([ 0, 64.7, 0, 1 ])).toBe('004100FF');
     });
 
     it('truncates fractional B value', () => {
@@ -113,9 +113,9 @@ describe('rgbaToString', () => {
       expect(rgbaToString([ 0, 0, 255.9, 1 ])).toBe('0000FFFF');
     });
 
-    it('truncates all fractional channel values', () => {
-      // 10.9 -> 10 = 0x0A, 20.5 -> 20 = 0x14, 30.1 -> 30 = 0x1E
-      expect(rgbaToString([ 10.9, 20.5, 30.1, 1 ])).toBe('0A141EFF');
+    it('rounds all fractional channel values', () => {
+      // 10.9 -> 11 = 0x0B, 20.5 -> 21 = 0x15, 30.1 -> 30 = 0x1E
+      expect(rgbaToString([ 10.9, 20.5, 30.1, 1 ])).toBe('0B151EFF');
     });
   });
 });

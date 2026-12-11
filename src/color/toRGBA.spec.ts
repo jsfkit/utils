@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { toRGBA } from './toRGBA.ts';
+import { srgbToLinear } from './linearRgb.ts';
 import type { AutoColor, Color, SrgbColor, ThemeColorScheme } from '@jsfkit/types';
 
 const srgb = (c: string): SrgbColor => ({ type: 'srgb', value: c });
@@ -363,3 +364,28 @@ describe('toRGBA', () => {
     });
   });
 });
+
+describe('toRGBA edge cases', () => {
+  it('gives black for a malformed hex value instead of throwing', () => {
+    expect(toRGBA({ type: 'srgb', value: 'F00' } as Color)).toEqual([ 0, 0, 0, 1 ]);
+  });
+
+  it('gives black for a theme color the scheme doesn\'t have', () => {
+    const scheme = { name: 'x' } as unknown as ThemeColorScheme;
+    expect(toRGBA({ type: 'theme', value: 'accent1' } as Color, scheme)).toEqual([ 0, 0, 0, 1 ]);
+  });
+
+  it('rounds an HSL color to whole channel values', () => {
+    // 191.25 and 63.75
+    expect(toRGBA({ type: 'hsl', hue: 0, saturation: 50, lightness: 50 } as Color)).toEqual([ 191, 64, 64, 1 ]);
+  });
+
+  it('keeps an scRGB color unrounded until its transforms are applied', () => {
+    // a linear value that is 126.6 in sRGB: halved, that's 63.3, which rounds to 63, where rounding
+    // to 127 first would give 63.5 and round to 64
+    const pct = srgbToLinear(126.6) * 100;
+    const color = { type: 'scrgb', red: pct, green: pct, blue: pct, transforms: [ { type: 'lumMod', value: 50 } ] };
+    expect(toRGBA(color as Color)).toEqual([ 63, 63, 63, 1 ]);
+  });
+});
+

@@ -5,17 +5,24 @@ import { INDEXED_COLORS, DEFAULT_THEME_COLOR_SCHEME, SCHEME_KEYS } from './const
 import { applyColorTransforms } from './applyColorTransforms.ts';
 import type { RGBA } from './types.ts';
 import { clamp } from './clamp.ts';
+import { linearToSrgb } from './linearRgb.ts';
 
-// correct an RGB channel value from 1.0γ to sRGB 2.2γ
-const gammaCorrect = (c: number) => {
-  const v = Math.max(0, c);
-  return v <= 0.0031308
-    ? v * 12.92
-    : 1.055 * (v ** (1 / 2.4)) - 0.055;
-};
+const BLACK: RGBA = [ 0, 0, 0, 1 ];
+
+/** Parses a color's hex string, or returns black when it can't be parsed. */
+function parseOrBlack (value?: string): RGBA {
+  try {
+    return parseRGBA(value);
+  }
+  catch {
+    return [ ...BLACK ];
+  }
+}
 
 /**
- * Resolves a JSF Color object to an RGBA tuple.
+ * Resolves a JSF Color object to an RGBA tuple, with each channel rounded to a whole value. A color
+ * that can't be resolved, such as a malformed hex value or a theme color the scheme doesn't have,
+ * is black.
  *
  * @param color A JSF Color object.
  * @param [themeColors] A JSF ThemeColorScheme used to resolve Schema colors.
@@ -26,25 +33,25 @@ export function toRGBA (
   themeColors: ThemeColorScheme = DEFAULT_THEME_COLOR_SCHEME,
   indexedColors: readonly string[] = INDEXED_COLORS,
 ): RGBA {
-  let rgba: RGBA = [ 0, 0, 0, 1 ];
+  let rgba: RGBA = [ ...BLACK ];
 
   if (color.type === 'theme') {
     // resolve a theme color from a theme
     const key = SCHEME_KEYS[color.value];
-    const tColor = themeColors[key];
+    const tColor = key ? themeColors[key] : undefined;
     // Ensure we don't end up in an infinitely recursing color resolution
-    if (tColor.type === 'theme') { return rgba; }
+    if (!tColor || tColor.type === 'theme') { return rgba; }
     // themeColor is now a non-theme Color, so we can pass it back through
     rgba = toRGBA(tColor, themeColors, INDEXED_COLORS);
   }
   else if (color.type === 'srgb') {
-    rgba = parseRGBA(color.value);
+    rgba = parseOrBlack(color.value);
   }
   else if (color.type === 'scrgb') {
     rgba = [
-      clamp(0, Math.round(gammaCorrect(color.red / 100) * 255), 255),
-      clamp(0, Math.round(gammaCorrect(color.green / 100) * 255), 255),
-      clamp(0, Math.round(gammaCorrect(color.blue / 100) * 255), 255),
+      linearToSrgb(Math.max(0, color.red / 100)),
+      linearToSrgb(Math.max(0, color.green / 100)),
+      linearToSrgb(Math.max(0, color.blue / 100)),
       1,
     ];
   }
@@ -53,17 +60,21 @@ export function toRGBA (
     rgba = hslToRgb(color.hue, color.saturation / 100, color.lightness / 100);
   }
   else if (color.type === 'system' || color.type === 'preset') {
-    rgba = parseRGBA(color.value);
+    rgba = parseOrBlack(color.value);
   }
   else if (color.type === 'indexed') {
-    rgba = parseRGBA(indexedColors[color.value]);
+    rgba = parseOrBlack(indexedColors[color.value]);
   }
   // else: "auto" color
 
   // finally, apply any needed transforms
-  if (color.transforms) {
-    rgba = applyColorTransforms(rgba, color.transforms);
+  if (color.transforms?.length) {
+    return applyColorTransforms(rgba, color.transforms);
   }
-
-  return rgba;
+  return [
+    Math.round(clamp(0, rgba[0], 255)),
+    Math.round(clamp(0, rgba[1], 255)),
+    Math.round(clamp(0, rgba[2], 255)),
+    rgba[3],
+  ];
 }
