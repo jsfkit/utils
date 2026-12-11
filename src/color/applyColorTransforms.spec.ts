@@ -348,14 +348,21 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'gray' },
       ]);
-      expect(result).toEqual([ 54, 54, 54, 1 ]);
+      expect(result).toEqual([ 127, 127, 127, 1 ]);
     });
 
     it('converts green to a brighter grayscale than red', () => {
       const result = applyColorTransforms([ 0, 255, 0, 1 ], [
         { type: 'gray' },
       ]);
-      expect(result).toEqual([ 182, 182, 182, 1 ]);
+      expect(result).toEqual([ 220, 220, 220, 1 ]);
+    });
+
+    it('keeps a gray as it is', () => {
+      const result = applyColorTransforms([ 128, 128, 128, 1 ], [
+        { type: 'gray' },
+      ]);
+      expect(result).toEqual([ 128, 128, 128, 1 ]);
     });
 
     it('keeps black as black', () => {
@@ -376,14 +383,14 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 200, 100, 50, 0.6 ], [
         { type: 'gray' },
       ]);
-      expect(result).toEqual([ 55, 55, 55, 0.6 ]);
+      expect(result).toEqual([ 128, 128, 128, 0.6 ]);
     });
 
     it('produces equal R, G, B channels for any input', () => {
       const result = applyColorTransforms([ 200, 100, 50, 1 ], [
         { type: 'gray' },
       ]);
-      expect(result).toEqual([ 55, 55, 55, 1 ]);
+      expect(result).toEqual([ 128, 128, 128, 1 ]);
     });
   });
 

@@ -2,7 +2,7 @@ import type { ColorTransform } from '@jsfkit/types';
 import { clamp } from './clamp.ts';
 import { hslToRgb } from './hslToRgb.ts';
 import { rgbToHsl } from './rgbToHsl.ts';
-import { blendLinear } from './linearRgb.ts';
+import { blendLinear, linearToSrgb, srgbToLinear } from './linearRgb.ts';
 import type { RGBA } from './types.ts';
 
 const HSL_OPS = {
@@ -100,16 +100,13 @@ export function applyColorTransforms (
     // gray (Gray) §5.1.2.2.9
     if (type === 'gray') {
       // Grayscale of the input color, taking into relative intensities of the RGB primaries.
-      // We use the WCAG 2.1 relative luminance, which expects [0, 1] input:
+      // We use the WCAG 2.1 relative luminance, which is worked out in linear RGB, and encode it
+      // back to sRGB, so that a gray keeps its own value:
       // https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
-      const lin = (v: number) => {
-        const n = v / 255;
-        return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
-      };
-      const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-      r = lum * 255;
-      g = lum * 255;
-      b = lum * 255;
+      const lum = 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+      r = linearToSrgb(lum);
+      g = r;
+      b = r;
     }
 
     // §20.1.2.3.34/§20.1.2.3.31: Tint / Shade
