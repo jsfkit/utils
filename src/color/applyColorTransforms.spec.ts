@@ -390,11 +390,22 @@ describe('applyColorTransforms', () => {
   // ── tint ─────────────────────────────────────────────────────────────
 
   describe('tint', () => {
-    it('lightens a color towards white', () => {
+    it('lightens a color towards white, blending in linear RGB', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'tint', value: 50 },
       ]);
-      expect(result).toEqual([ 255, 127, 127, 1 ]);
+      // half of 0 and half of white is 0.5 in linear RGB, which is 187.5 in sRGB
+      expect(result).toEqual([ 255, 187, 187, 1 ]);
+    });
+
+    it('matches Excel for a theme outline', () => {
+      // accent2 of the Office 2023 theme at a 15% shade, the outline of a styled shape, which
+      // Excel draws dark brown (an HSL luminance shade would be almost black: #260F04)
+      const result = applyColorTransforms([ 0xE9, 0x71, 0x32, 1 ], [
+        { type: 'shade', value: 15 },
+      ]);
+      // #622C0F, except that channels are truncated rather than rounded (43.6 is 43, not 44)
+      expect(result).toEqual([ 0x62, 0x2B, 0x0F, 1 ]);
     });
 
     it('100% tint leaves color unchanged', () => {
@@ -415,11 +426,11 @@ describe('applyColorTransforms', () => {
   // ── shade ────────────────────────────────────────────────────────────
 
   describe('shade', () => {
-    it('darkens a color towards black', () => {
+    it('darkens a color towards black, blending in linear RGB', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'shade', value: 50 },
       ]);
-      expect(result).toEqual([ 127, 0, 0, 1 ]);
+      expect(result).toEqual([ 187, 0, 0, 1 ]);
     });
 
     it('100% shade leaves color unchanged', () => {
@@ -501,7 +512,7 @@ describe('applyColorTransforms', () => {
         { type: 'tint', value: 50 },
         { type: 'shade', value: 50 },
       ]);
-      expect(result).toEqual([ 191, 0, 0, 1 ]);
+      expect(result).toEqual([ 187, 136, 136, 1 ]);
     });
 
     it('applies lumMod then lumOff together (common pattern)', () => {

@@ -2,7 +2,7 @@ import type { ColorTransform } from '@jsfkit/types';
 import { clamp } from './clamp.ts';
 import { hslToRgb } from './hslToRgb.ts';
 import { rgbToHsl } from './rgbToHsl.ts';
-import { tint } from './tint.ts';
+import { blendLinear } from './linearRgb.ts';
 import type { RGBA } from './types.ts';
 
 const HSL_OPS = {
@@ -112,11 +112,14 @@ export function applyColorTransforms (
       b = lum * 255;
     }
 
+    // §20.1.2.3.34/§20.1.2.3.31: Tint / Shade
+    // The colour is blended with white or black, in linear RGB as Excel does. (A SpreadsheetML
+    // tint, which works on HSL luminance instead, is expressed with lumMod and lumOff.)
     else if (type === 'tint') {
-      [ r, g, b ] = tint(r, g, b, 1 - (op.value / 100));
+      [ r, g, b ] = blendLinear(r, g, b, clamp(0, op.value / 100, 1), 1);
     }
     else if (type === 'shade') {
-      [ r, g, b ] = tint(r, g, b, -(1 - op.value / 100));
+      [ r, g, b ] = blendLinear(r, g, b, clamp(0, op.value / 100, 1), 0);
     }
 
     // if transformation used HSL space, convert color back to RGB
