@@ -129,9 +129,9 @@ export function applyColorTransforms (
   }
 
   return [
-    Math.trunc(clamp(0, r ?? 0, 255)),
-    Math.trunc(clamp(0, g ?? 0, 255)),
-    Math.trunc(clamp(0, b ?? 0, 255)),
+    Math.round(clamp(0, r ?? 0, 255)),
+    Math.round(clamp(0, g ?? 0, 255)),
+    Math.round(clamp(0, b ?? 0, 255)),
     clamp(0, a ?? 0, 1),
   ];
 }

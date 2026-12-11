@@ -21,7 +21,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 0, 0, 0, 1 ], [
         { type: 'red', value: 50 },
       ]);
-      expect(result).toEqual([ 127, 0, 0, 1 ]);
+      expect(result).toEqual([ 128, 0, 0, 1 ]);
     });
 
     it('sets green channel to an absolute value', () => {
@@ -149,7 +149,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'sat', value: 0 },
       ]);
-      expect(result).toEqual([ 127, 127, 127, 1 ]);
+      expect(result).toEqual([ 128, 128, 128, 1 ]);
     });
 
     it('sets luminance to an absolute value', () => {
@@ -179,14 +179,14 @@ describe('applyColorTransforms', () => {
 
     it('satMod reduces saturation', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [ { type: 'satMod', value: 50 } ]);
-      expect(result).toEqual([ 191, 63, 63, 1 ]);
+      expect(result).toEqual([ 191, 64, 64, 1 ]);
     });
 
     it('lumMod darkens the color', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'lumMod', value: 50 },
       ]);
-      expect(result).toEqual([ 127, 0, 0, 1 ]);
+      expect(result).toEqual([ 128, 0, 0, 1 ]);
     });
   });
 
@@ -204,7 +204,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 191, 63, 63, 1 ], [
         { type: 'satOff', value: 10 },
       ]);
-      expect(result).toEqual([ 203, 50, 50, 1 ]);
+      expect(result).toEqual([ 204, 50, 50, 1 ]);
     });
 
     it('lumOff adds to luminance', () => {
@@ -212,7 +212,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 128, 0, 0, 1 ], [
         { type: 'lumOff', value: 15 },
       ]);
-      expect(result).toEqual([ 204, 0, 0, 1 ]);
+      expect(result).toEqual([ 205, 0, 0, 1 ]);
     });
   });
 
@@ -239,7 +239,7 @@ describe('applyColorTransforms', () => {
         { type: 'comp' },
       ]);
       // rounding error is to be expected
-      expect(result).toEqual([ 200, 100, 49, 1 ]);
+      expect(result).toEqual([ 200, 100, 50, 1 ]);
     });
   });
 
@@ -395,7 +395,7 @@ describe('applyColorTransforms', () => {
         { type: 'tint', value: 50 },
       ]);
       // half of 0 and half of white is 0.5 in linear RGB, which is 187.5 in sRGB
-      expect(result).toEqual([ 255, 187, 187, 1 ]);
+      expect(result).toEqual([ 255, 188, 188, 1 ]);
     });
 
     it('matches Excel for a theme outline', () => {
@@ -404,8 +404,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 0xE9, 0x71, 0x32, 1 ], [
         { type: 'shade', value: 15 },
       ]);
-      // #622C0F, except that channels are truncated rather than rounded (43.6 is 43, not 44)
-      expect(result).toEqual([ 0x62, 0x2B, 0x0F, 1 ]);
+      expect(result).toEqual([ 0x62, 0x2C, 0x0F, 1 ]);
     });
 
     it('100% tint leaves color unchanged', () => {
@@ -430,7 +429,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 255, 0, 0, 1 ], [
         { type: 'shade', value: 50 },
       ]);
-      expect(result).toEqual([ 187, 0, 0, 1 ]);
+      expect(result).toEqual([ 188, 0, 0, 1 ]);
     });
 
     it('100% shade leaves color unchanged', () => {
@@ -496,7 +495,7 @@ describe('applyColorTransforms', () => {
         { type: 'red', value: 100 },     // r = 255
         { type: 'redMod', value: 50 },   // r = 127.5
       ]);
-      expect(result).toEqual([ 127, 0, 0, 1 ]);
+      expect(result).toEqual([ 128, 0, 0, 1 ]);
     });
 
     it('combines HSL and RGB transforms', () => {
@@ -504,7 +503,7 @@ describe('applyColorTransforms', () => {
         { type: 'lumMod', value: 50 },   // darken via HSL
         { type: 'alpha', value: 50 },     // set alpha
       ]);
-      expect(result).toEqual([ 127, 0, 0, 0.5 ]);
+      expect(result).toEqual([ 128, 0, 0, 0.5 ]);
     });
 
     it('applies tint then shade', () => {
@@ -512,7 +511,7 @@ describe('applyColorTransforms', () => {
         { type: 'tint', value: 50 },
         { type: 'shade', value: 50 },
       ]);
-      expect(result).toEqual([ 187, 136, 136, 1 ]);
+      expect(result).toEqual([ 188, 137, 137, 1 ]);
     });
 
     it('applies lumMod then lumOff together (common pattern)', () => {
@@ -520,7 +519,7 @@ describe('applyColorTransforms', () => {
         { type: 'lumMod', value: 75 },
         { type: 'lumOff', value: 25 },
       ]);
-      expect(result).toEqual([ 114, 149, 210, 1 ]);
+      expect(result).toEqual([ 115, 149, 211, 1 ]);
     });
   });
 });

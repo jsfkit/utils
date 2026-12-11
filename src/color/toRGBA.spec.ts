@@ -302,7 +302,7 @@ describe('toRGBA', () => {
         transforms: [ { type: 'tint', value: 50 } ],
       } as Color;
       const result = toRGBA(color);
-      expect(result).toEqual([ 187, 187, 187, 1 ]);
+      expect(result).toEqual([ 188, 188, 188, 1 ]);
     });
 
     it('applies shade transform to darken a color', () => {
@@ -312,7 +312,7 @@ describe('toRGBA', () => {
         transforms: [ { type: 'shade', value: 50 } ],
       } as Color;
       const result = toRGBA(color);
-      expect(result).toEqual([ 187, 187, 187, 1 ]);
+      expect(result).toEqual([ 188, 188, 188, 1 ]);
     });
 
     it('applies multiple transforms in sequence', () => {
@@ -325,7 +325,7 @@ describe('toRGBA', () => {
         ],
       } as Color;
       const result = toRGBA(color);
-      expect(result).toEqual([ 255, 187, 187, 0.75 ]);
+      expect(result).toEqual([ 255, 188, 188, 0.75 ]);
     });
 
     it('applies lumMod transform', () => {
@@ -335,7 +335,7 @@ describe('toRGBA', () => {
         transforms: [ { type: 'lumMod', value: 50 } ],
       } as Color;
       const result = toRGBA(color);
-      expect(result).toEqual([ 127, 0, 0, 1 ]);
+      expect(result).toEqual([ 128, 0, 0, 1 ]);
     });
 
     it('does not apply transforms when transforms property is absent', () => {
