@@ -286,12 +286,21 @@ describe('applyColorTransforms', () => {
   // ── gamma ────────────────────────────────────────────────────────────
 
   describe('gamma', () => {
+    it('is undone by invGamma', () => {
+      for (const c of [ 0, 1, 10, 64, 128, 200, 255 ]) {
+        const result = applyColorTransforms([ c, c, c, 1 ], [
+          { type: 'gamma' },
+          { type: 'invGamma' },
+        ]);
+        expect(result).toEqual([ c, c, c, 1 ]);
+      }
+    });
+
     it('applies sRGB gamma to a mid-tone color', () => {
-      const expected = Math.trunc((128 / 255) ** (1 / 2.2) * 255);
       const result = applyColorTransforms([ 128, 128, 128, 1 ], [
         { type: 'gamma' },
       ]);
-      expect(result).toEqual([ expected, expected, expected, 1 ]);
+      expect(result).toEqual([ 188, 188, 188, 1 ]);
     });
 
     it('leaves black unchanged', () => {
@@ -312,7 +321,7 @@ describe('applyColorTransforms', () => {
       const result = applyColorTransforms([ 128, 128, 128, 0.7 ], [
         { type: 'gamma' },
       ]);
-      expect(result).toEqual([ 186, 186, 186, 0.7 ]);
+      expect(result).toEqual([ 188, 188, 188, 0.7 ]);
     });
   });
 

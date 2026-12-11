@@ -85,16 +85,15 @@ export function applyColorTransforms (
     // These formulae operate on values normalised to [0, 1].
     else if (type === 'gamma') {
       // The output color rendered should be the sRGB gamma shift of the input color.
-      r = (r / 255) ** (1 / 2.2) * 255;
-      g = (g / 255) ** (1 / 2.2) * 255;
-      b = (b / 255) ** (1 / 2.2) * 255;
+      r = linearToSrgb(r / 255);
+      g = linearToSrgb(g / 255);
+      b = linearToSrgb(b / 255);
     }
     else if (type === 'invGamma') {
       // The output color rendered by should be the inverse sRGB gamma shift of the input color.
-      const invG = (n: number) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * 255;
-      r = invG(r / 255);
-      g = invG(g / 255);
-      b = invG(b / 255);
+      r = srgbToLinear(r) * 255;
+      g = srgbToLinear(g) * 255;
+      b = srgbToLinear(b) * 255;
     }
 
     // gray (Gray) §5.1.2.2.9
